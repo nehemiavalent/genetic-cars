@@ -1,0 +1,766 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Genetic Cars — Simulasi Evolusi</title>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;600;700;800&display=swap"
+    rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0a0c0f;
+      --panel: #111318;
+      --card: #181c23;
+      --hover: #1e2330;
+      --bdr: #252b38;
+      --bhi: #3a4560;
+      --tp: #e8eaf0;
+      --ts: #8892a8;
+      --td: #4a5268;
+      --acc: #f5c842;
+      --adm: #7a6318;
+      --grn: #3ddc84;
+      --blu: #4d9fff;
+      --red: #ff4d4d;
+      --fh: 'Syne', sans-serif;
+      --fm: 'Space Mono', monospace;
+      --r: 8px;
+      --sw: 280px;
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--tp);
+      font-family: var(--fh);
+      overflow: hidden;
+      height: 100vh
+    }
+
+    .app {
+      display: flex;
+      height: 100vh;
+      width: 100vw
+    }
+
+    /* Sidebar */
+    .sb {
+      width: var(--sw);
+      min-width: var(--sw);
+      background: var(--panel);
+      border-right: 1px solid var(--bdr);
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto
+    }
+
+    .sb::-webkit-scrollbar {
+      width: 4px
+    }
+
+    .sb::-webkit-scrollbar-thumb {
+      background: var(--bdr);
+      border-radius: 2px
+    }
+
+    .sbh {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 20px 18px 16px;
+      border-bottom: 1px solid var(--bdr)
+    }
+
+    .logo {
+      width: 38px;
+      height: 38px;
+      border-radius: 8px;
+      background: var(--acc);
+      color: #000;
+      font-family: var(--fm);
+      font-weight: 700;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0
+    }
+
+    .t1 {
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: -.3px
+    }
+
+    .t2 {
+      font-size: 11px;
+      color: var(--ts);
+      font-family: var(--fm);
+      letter-spacing: .5px
+    }
+
+    /* Stats grid */
+    .stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      padding: 16px;
+      border-bottom: 1px solid var(--bdr)
+    }
+
+    .stat {
+      background: var(--card);
+      border: 1px solid var(--bdr);
+      border-radius: var(--r);
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px
+    }
+
+    .stat.hi {
+      border-color: var(--adm);
+      background: #1a1508
+    }
+
+    .stat.hi .sv {
+      color: var(--acc)
+    }
+
+    .sl {
+      font-size: 10px;
+      color: var(--ts);
+      font-family: var(--fm);
+      text-transform: uppercase;
+      letter-spacing: .5px
+    }
+
+    .sv {
+      font-size: 20px;
+      font-weight: 800;
+      line-height: 1;
+      font-variant-numeric: tabular-nums
+    }
+
+    /* Sections */
+    .sec {
+      padding: 16px;
+      border-bottom: 1px solid var(--bdr);
+      display: flex;
+      flex-direction: column;
+      gap: 10px
+    }
+
+    .stl {
+      font-size: 11px;
+      font-family: var(--fm);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--td)
+    }
+
+    .bp {
+      width: 100%;
+      padding: 11px;
+      background: var(--acc);
+      color: #000;
+      border: none;
+      border-radius: var(--r);
+      font-family: var(--fh);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all .15s
+    }
+
+    .bp:hover {
+      background: #ffd84a;
+      transform: translateY(-1px)
+    }
+
+    .bg {
+      width: 100%;
+      padding: 9px;
+      background: transparent;
+      color: var(--ts);
+      border: 1px solid var(--bdr);
+      border-radius: var(--r);
+      font-family: var(--fh);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all .15s
+    }
+
+    .bg:hover {
+      border-color: var(--bhi);
+      color: var(--tp);
+      background: var(--hover)
+    }
+
+    .sg {
+      display: flex;
+      flex-direction: column;
+      gap: 6px
+    }
+
+    .sg label {
+      font-size: 12px;
+      color: var(--ts);
+      display: flex;
+      justify-content: space-between
+    }
+
+    .sv2 {
+      color: var(--acc);
+      font-family: var(--fm);
+      font-size: 11px
+    }
+
+    input[type=range]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 100%;
+      height: 4px;
+      background: var(--bdr);
+      border-radius: 2px;
+      outline: none
+    }
+
+    input[type=range]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--acc);
+      cursor: pointer
+    }
+
+    /* Legend */
+    .li {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--ts)
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      flex-shrink: 0
+    }
+
+    .dot.g {
+      background: var(--acc);
+      box-shadow: 0 0 6px var(--acc)
+    }
+
+    .dot.gr {
+      background: var(--grn)
+    }
+
+    .dot.b {
+      background: var(--blu)
+    }
+
+    .dot.r {
+      background: var(--red)
+    }
+
+    #evo-chart {
+      width: 100%;
+      height: 100px;
+      border-radius: var(--r);
+      background: var(--card);
+      border: 1px solid var(--bdr);
+      display: block
+    }
+
+    /* Canvas area */
+    .main {
+      flex: 1;
+      position: relative;
+      overflow: hidden
+    }
+
+    #cv {
+      display: block;
+      width: 100%;
+      height: 100%;
+      background: var(--bg)
+    }
+
+    /* HUD */
+    .hud {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(10, 12, 15, .85);
+      backdrop-filter: blur(8px);
+      border: 1px solid var(--bdr);
+      border-radius: 20px;
+      padding: 8px 16px;
+      font-family: var(--fm);
+      font-size: 12px;
+      color: var(--ts)
+    }
+
+    .hud strong {
+      color: var(--tp)
+    }
+
+    .hs {
+      color: var(--bhi)
+    }
+
+    /* Overlay */
+    .ov {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(10, 12, 15, .82);
+      backdrop-filter: blur(4px);
+      z-index: 10;
+      transition: opacity .5s
+    }
+
+    .ov.hide {
+      opacity: 0;
+      pointer-events: none
+    }
+
+    .ovc {
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px
+    }
+
+    .ovg {
+      font-size: 46px;
+      font-weight: 800;
+      color: var(--acc);
+      letter-spacing: -2px;
+      animation: pi .4s ease-out
+    }
+
+    .ovb {
+      font-size: 13px;
+      color: var(--ts);
+      font-family: var(--fm)
+    }
+
+    .pb {
+      width: 200px;
+      height: 3px;
+      background: var(--bdr);
+      border-radius: 2px;
+      overflow: hidden
+    }
+
+    .pbf {
+      height: 100%;
+      background: var(--acc);
+      border-radius: 2px;
+      width: 0%;
+      transition: width 2.5s linear
+    }
+
+    @keyframes pi {
+      from {
+        transform: scale(.7);
+        opacity: 0
+      }
+
+      to {
+        transform: scale(1);
+        opacity: 1
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="app">
+    <aside class="sb">
+      <div class="sbh">
+        <div class="logo">GC</div>
+        <div>
+          <h1 class="t1">Genetic Cars</h1>
+          <p class="t2">Evolusi Otomatis</p>
+        </div>
+      </div>
+      <div class="stats">
+        <div class="stat"><span class="sl">Generasi</span><span class="sv" id="sg">1</span></div>
+        <div class="stat"><span class="sl">Mobil Hidup</span><span class="sv" id="sa">0</span></div>
+        <div class="stat hi"><span class="sl">Rekor Jarak</span><span class="sv" id="sb2">0.0m</span></div>
+        <div class="stat"><span class="sl">Rata-rata</span><span class="sv" id="sav">0.0m</span></div>
+      </div>
+      <div class="sec">
+        <h2 class="stl">Kontrol</h2>
+        <button class="bp" id="bSkip">⏭ Skip Generasi</button>
+        <button class="bg" id="bReset">↺ Reset Ulang</button>
+        <div class="sg"><label>Kecepatan <span class="sv2" id="vSp">1×</span></label><input type="range" id="rSp"
+            min="1" max="10" value="1"></div>
+        <div class="sg"><label>Populasi <span class="sv2" id="vPo">20</span></label><input type="range" id="rPo" min="5"
+            max="50" value="20" step="5"></div>
+        <div class="sg"><label>Mutasi <span class="sv2" id="vMu">15%</span></label><input type="range" id="rMu" min="1"
+            max="50" value="15"></div>
+      </div>
+      <div class="sec">
+        <h2 class="stl">Keterangan</h2>
+        <div class="li"><span class="dot g"></span>Juara generasi ini</div>
+        <div class="li"><span class="dot gr"></span>Performa baik</div>
+        <div class="li"><span class="dot b"></span>Mobil biasa</div>
+        <div class="li"><span class="dot r"></span>Stuck / mati</div>
+      </div>
+      <div class="sec">
+        <h2 class="stl">Grafik Evolusi</h2>
+        <canvas id="evo-chart" width="240" height="100"></canvas>
+      </div>
+    </aside>
+    <main class="main">
+      <canvas id="cv"></canvas>
+      <div class="ov" id="ov">
+        <div class="ovc">
+          <div class="ovg" id="ovg">Generasi 1</div>
+          <div class="ovb" id="ovb">Memulai simulasi...</div>
+          <div class="pb">
+            <div class="pbf" id="ovf"></div>
+          </div>
+        </div>
+      </div>
+      <div class="hud">Gen <strong id="hg">1</strong><span class="hs">·</span>Hidup:<strong id="ha">0</strong><span
+          class="hs">·</span>Rekor:<strong id="hb">0m</strong></div>
+    </main>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/matter-js/0.19.0/matter.min.js"></script>
+  <script>
+    /* ── Genetics ── */
+    const GA = {
+      rand() { return Array.from({ length: 16 }, () => Math.random()); },
+      cross(a, b) { const p = Math.floor(Math.random() * 16); return a.map((g, i) => i < p ? g : b[i]); },
+      mutate(d, r) { return d.map(g => Math.random() < r ? (Math.random() < .8 ? Math.max(0, Math.min(1, g + (Math.random() - .5) * .3)) : Math.random()) : g); },
+      tour(pop, fits) { let bi = -1, bf = -Infinity; for (let i = 0; i < 3; i++) { const x = Math.floor(Math.random() * pop.length); if (fits[x] > bf) { bf = fits[x]; bi = x; } } return pop[bi]; },
+      next(pop, fits, rate) {
+        const s = pop.map((d, i) => ({ d, f: fits[i] })).sort((a, b) => b.f - a.f);
+        const n = s.slice(0, 2).map(x => [...x.d]);
+        while (n.length < pop.length) n.push(this.mutate(this.cross(this.tour(pop, fits), this.tour(pop, fits)), rate));
+        return n;
+      },
+      decode(d) {
+        return {
+          radii: d.slice(0, 8).map(g => .3 + g * 1.2),
+          w1r: .15 + d[8] * .35, w1v: Math.floor(d[9] * 7.99),
+          w2r: .15 + d[10] * .35, w2v: Math.floor(d[11] * 7.99),
+          spd: 1 + d[12] * 6, torq: .05 + d[13] * .3, dens: .002 + d[14] * .008
+        };
+      },
+      col(n) { return n > .9 ? '#f5c842' : n > .6 ? '#3ddc84' : n > .3 ? '#4d9fff' : '#ff6b6b'; }
+    };
+
+    /* ── Terrain ── */
+    const Terr = {
+      gen(sx, gy, len, seed) {
+        let rng = seed | 0;
+        const r = () => { rng = (rng * 1664525 + 1013904223) & 0xffffffff; return (rng >>> 0) / 0xffffffff; };
+        const pts = []; const step = 20;
+        for (let i = 0; i < len / step; i++) {
+          const x = sx + i * step;
+          if (x < sx + 120) { pts.push({ x, y: gy }); continue; }
+          const d = x - sx, diff = Math.min(1, d / (len * .7));
+          pts.push({ x, y: gy + Math.sin(d * .015) * 40 + Math.sin(d * .035) * 25 + Math.sin(d * .007) * 60 * diff + (r() - .5) * 80 * diff + d * .006 * diff });
+        }
+        return pts;
+      },
+      bodies(pts) {
+        return pts.slice(0, -1).map((p1, i) => {
+          const p2 = pts[i + 1], dx = p2.x - p1.x, dy = p2.y - p1.y;
+          return Matter.Bodies.rectangle((p1.x + p2.x) / 2, (p1.y + p2.y) / 2 + 25, Math.hypot(dx, dy), 50, {
+            angle: Math.atan2(dy, dx), isStatic: true, friction: .7, restitution: .1,
+            render: { fillStyle: '#1a2438', strokeStyle: '#2d3f5c', lineWidth: 1 },
+            label: 't', collisionFilter: { category: 1, mask: 2 }
+          });
+        });
+      },
+      grid(ctx, w, h, cx) {
+        ctx.save(); ctx.strokeStyle = 'rgba(30,50,80,.35)'; ctx.lineWidth = .5;
+        const s = 80, ox = -(cx % s);
+        for (let x = ox; x < w; x += s) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke(); }
+        for (let y = 0; y < h; y += s) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke(); }
+        ctx.restore();
+      }
+    };
+
+    /* ── Car ── */
+    const CarF = {
+      S: 60,
+      build(dna, x, y, norm) {
+        const { Bodies, Constraint, Composite, Body } = Matter;
+        const p = GA.decode(dna), col = GA.col(norm);
+        const angs = Array.from({ length: 8 }, (_, i) => (i / 8) * Math.PI * 2);
+        const verts = angs.map((a, i) => ({ x: Math.cos(a) * p.radii[i] * this.S, y: Math.sin(a) * p.radii[i] * this.S }));
+        const ch = Bodies.fromVertices(x, y, verts, {
+          density: p.dens, restitution: .1, friction: .5, frictionAir: .01,
+          render: { fillStyle: col + '33', strokeStyle: col, lineWidth: 1.5 }, label: 'c', collisionFilter: { category: 2, mask: 1 }
+        });
+        Body.setPosition(ch, { x, y });
+        const mkW = (vx, vy, r) => Bodies.circle(x + vx, y + vy, r * this.S, {
+          density: .005, restitution: .3, friction: .8, frictionAir: .005,
+          render: { fillStyle: col + '55', strokeStyle: col, lineWidth: 1.5 }, label: 'w', collisionFilter: { category: 2, mask: 1 }
+        });
+        const v1 = verts[p.w1v], v2 = verts[p.w2v];
+        const w1 = mkW(v1.x, v1.y, p.w1r), w2 = mkW(v2.x, v2.y, p.w2r);
+        const mkA = (wb, pt) => Constraint.create({
+          bodyA: ch, pointA: pt, bodyB: wb, pointB: { x: 0, y: 0 }, stiffness: .8, damping: .3,
+          render: { strokeStyle: col + '88', lineWidth: 1, anchors: false }
+        });
+        const comp = Composite.create();
+        Composite.add(comp, [ch, w1, w2, mkA(w1, v1), mkA(w2, v2)]);
+        return { comp, ch, wheels: [w1, w2], dna: [...dna], col, fit: 0, alive: true, maxX: 0, stuckT: 0, spd: p.spd, torq: p.torq };
+      },
+      motor(c) {
+        if (!c.alive) return;
+        c.wheels.forEach(w => {
+          if (Math.abs(w.angularSpeed) < c.spd) {
+            Matter.Body.applyForce(w, w.position, { x: 0, y: -c.torq * .001 });
+            Matter.Body.setAngularVelocity(w, w.angularSpeed + c.torq * .1);
+          }
+        });
+      },
+      tick(c, dt) {
+        if (!c.alive) return;
+        const cx = c.ch.position.x;
+        if (cx > c.maxX) { c.maxX = cx; c.stuckT = 0; } else c.stuckT += dt;
+        c.fit = Math.max(0, (c.maxX - 100) / 60);
+        if (c.stuckT > 4 || c.ch.position.y > 2000) c.alive = false;
+      }
+    };
+
+    /* ── Simulation ── */
+    const Sim = (() => {
+      const { Engine, Render, World, Composite } = Matter;
+      let eng, rend, cvs, pop = [], cars = [], tBod = [], tPts = [];
+      let gen = 1, bestAll = 0, running = false, hist = [];
+      let cfg = { pop: 20, mut: .15, spd: 1 };
+      const GY = 500, TL = 8000;
+      let camX = 0, camTX = 0;
+
+      function init(c) {
+        cvs = c;
+        eng = Engine.create({ gravity: { x: 0, y: 1.5 } });
+        rend = Render.create({
+          canvas: cvs, engine: eng, options: {
+            width: cvs.offsetWidth || 900, height: cvs.offsetHeight || 600, wireframes: false, background: 'transparent'
+          }
+        });
+        const rsz = () => { const p = cvs.parentElement; rend.canvas.width = rend.options.width = p.offsetWidth; rend.canvas.height = rend.options.height = p.offsetHeight; };
+        rsz(); window.addEventListener('resize', rsz);
+        pop = Array.from({ length: cfg.pop }, () => GA.rand());
+        spawn();
+      }
+
+      function mkTerrain(seed) {
+        if (tBod.length) World.remove(eng.world, tBod);
+        tPts = Terr.gen(50, GY, TL, seed);
+        tBod = Terr.bodies(tPts);
+        World.add(eng.world, tBod);
+      }
+
+      function spawn() {
+        cars.forEach(c => Composite.remove(eng.world, c.comp)); cars = [];
+        mkTerrain(gen * 1337);
+        pop.forEach((dna, i) => { const c = CarF.build(dna, 100, GY - 80, 1 - i / pop.length); World.add(eng.world, c.comp); cars.push(c); });
+        running = true;
+        showOv(`Generasi ${gen}`, gen === 1 ? 'Simulasi dimulai!' : 'Generasi baru dimulai...');
+      }
+
+      function endGen() {
+        running = false;
+        const fits = cars.map(c => c.fit);
+        const mx = Math.max(...fits), avg = fits.reduce((a, b) => a + b, 0) / fits.length;
+        if (mx > bestAll) bestAll = mx;
+        hist.push({ gen, best: mx, avg });
+        if (Sim.onEnd) Sim.onEnd({ gen, mx, avg, bestAll, hist });
+        pop = GA.next(cars.map(c => c.dna), fits, cfg.mut);
+        gen++; setTimeout(spawn, 2600);
+      }
+
+      function update() {
+        if (!running) return;
+        const dt = 1 / 60;
+        for (let s = 0; s < cfg.spd; s++) {
+          Engine.update(eng, dt * 1000);
+          let dead = true;
+          cars.forEach(c => { if (c.alive) { dead = false; CarF.motor(c); CarF.tick(c, dt); } });
+          if (dead) { endGen(); return; }
+        }
+        // Camera
+        let lx = 100; cars.forEach(c => { if (c.alive && c.ch.position.x > lx) lx = c.ch.position.x; });
+        camTX = lx - rend.options.width * .35; camX += (camTX - camX) * .08;
+        Render.lookAt(rend, { min: { x: camX, y: GY - rend.options.height * .65 }, max: { x: camX + rend.options.width, y: GY + rend.options.height * .35 } });
+        Render.run(rend);
+        // Overlay drawing
+        const ctx = rend.context, w = rend.options.width, h = rend.options.height;
+        Terr.grid(ctx, w, h, camX);
+        // Start line
+        const sx = 100 - camX;
+        if (sx > -5 && sx < w) {
+          ctx.save(); ctx.strokeStyle = 'rgba(245,200,66,.3)'; ctx.lineWidth = 1.5; ctx.setLineDash([6, 4]);
+          ctx.beginPath(); ctx.moveTo(sx, 0); ctx.lineTo(sx, h); ctx.stroke();
+          ctx.setLineDash([]); ctx.fillStyle = 'rgba(245,200,66,.6)'; ctx.font = '11px "Space Mono",monospace'; ctx.fillText('START', sx + 4, 20);
+          ctx.restore();
+        }
+        // Leader panel
+        let ldr = null; cars.forEach(c => { if (c.alive && (!ldr || c.fit > ldr.fit)) ldr = c; });
+        if (ldr) {
+          const spd = Math.hypot(ldr.ch.velocity.x, ldr.ch.velocity.y);
+          ctx.save();
+          ctx.fillStyle = 'rgba(10,12,15,.75)';
+          ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(12, 12, 175, 56, 6); else ctx.rect(12, 12, 175, 56); ctx.fill();
+          ctx.strokeStyle = ldr.col + '60'; ctx.lineWidth = 1; ctx.stroke();
+          ctx.fillStyle = ldr.col; ctx.font = '700 11px Syne,sans-serif'; ctx.fillText('MOBIL TERDEPAN', 20, 30);
+          ctx.fillStyle = 'rgba(232,234,240,.9)'; ctx.font = '600 13px "Space Mono",monospace';
+          ctx.fillText(`${ldr.fit.toFixed(1)}m  ·  ${spd.toFixed(1)} m/s`, 20, 52);
+          ctx.restore();
+        }
+      }
+
+      function showOv(title, sub) {
+        document.getElementById('ovg').textContent = title;
+        document.getElementById('ovb').textContent = sub;
+        const ov = document.getElementById('ov');
+        ov.classList.remove('hide');
+        const f = document.getElementById('ovf'); f.style.width = '0%';
+        requestAnimationFrame(() => requestAnimationFrame(() => { f.style.width = '100%'; }));
+        setTimeout(() => ov.classList.add('hide'), 2500);
+      }
+
+      function state() {
+        const a = cars.filter(c => c.alive).length, fits = cars.map(c => c.fit);
+        return { gen, alive: a, bestAll, avg: fits.length ? fits.reduce((a, b) => a + b, 0) / fits.length : 0, hist };
+      }
+
+      function reset() {
+        running = false; gen = 1; bestAll = 0; hist = [];
+        cars.forEach(c => Composite.remove(eng.world, c.comp));
+        if (tBod.length) World.remove(eng.world, tBod);
+        cars = []; tBod = [];
+        pop = Array.from({ length: cfg.pop }, () => GA.rand());
+        spawn();
+      }
+
+      return {
+        init, update, state, reset,
+        skip() { cars.forEach(c => c.alive = false); },
+        setSpd(v) { cfg.spd = v; }, setMut(v) { cfg.mut = v; }, setPop(v) { cfg.pop = v; },
+        onEnd: null
+      };
+    })();
+
+    /* ── Chart ── */
+    function drawChart(hist) {
+      const cvs = document.getElementById('evo-chart'), ctx = cvs.getContext('2d');
+      const cw = cvs.width, ch = cvs.height;
+      ctx.clearRect(0, 0, cw, ch); ctx.fillStyle = '#0d1117'; ctx.fillRect(0, 0, cw, ch);
+      if (hist.length < 2) return;
+      const mx = Math.max(...hist.map(h => h.best), 1);
+      const pad = { t: 8, r: 8, b: 20, l: 32 }, W = cw - pad.l - pad.r, H = ch - pad.t - pad.b;
+      ctx.strokeStyle = 'rgba(50,70,100,.4)'; ctx.lineWidth = .5;
+      for (let i = 0; i <= 4; i++) {
+        const y = pad.t + H - (i / 4) * H;
+        ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(cw - pad.r, y); ctx.stroke();
+        ctx.fillStyle = 'rgba(136,146,168,.7)'; ctx.font = '9px "Space Mono"'; ctx.textAlign = 'right';
+        ctx.fillText(Math.round((i / 4) * mx) + 'm', pad.l - 3, y + 3);
+      }
+      const sx = W / (hist.length - 1), tx = i => pad.l + i * sx, ty = v => pad.t + H - (v / mx) * H;
+      // avg fill
+      ctx.beginPath(); ctx.moveTo(tx(0), ty(hist[0].avg));
+      hist.forEach((h, i) => ctx.lineTo(tx(i), ty(h.avg)));
+      ctx.lineTo(tx(hist.length - 1), ch); ctx.lineTo(tx(0), ch); ctx.closePath();
+      const g = ctx.createLinearGradient(0, 0, 0, ch); g.addColorStop(0, 'rgba(77,159,255,.2)'); g.addColorStop(1, 'rgba(77,159,255,0)');
+      ctx.fillStyle = g; ctx.fill();
+      // avg line
+      ctx.beginPath(); ctx.moveTo(tx(0), ty(hist[0].avg)); hist.forEach((h, i) => ctx.lineTo(tx(i), ty(h.avg)));
+      ctx.strokeStyle = '#4d9fff88'; ctx.lineWidth = 1; ctx.stroke();
+      // best line
+      ctx.beginPath(); ctx.moveTo(tx(0), ty(hist[0].best)); hist.forEach((h, i) => ctx.lineTo(tx(i), ty(h.best)));
+      ctx.strokeStyle = '#f5c842'; ctx.lineWidth = 1.5; ctx.stroke();
+      hist.forEach((h, i) => { ctx.beginPath(); ctx.arc(tx(i), ty(h.best), 2.5, 0, Math.PI * 2); ctx.fillStyle = '#f5c842'; ctx.fill(); });
+      // x labels
+      ctx.fillStyle = 'rgba(136,146,168,.6)'; ctx.font = '9px "Space Mono"'; ctx.textAlign = 'center';
+      const shown = hist.length <= 8 ? hist.map((_, i) => i) : [0, Math.floor(hist.length / 2), hist.length - 1];
+      shown.forEach(i => { if (hist[i]) ctx.fillText(hist[i].gen, tx(i), ch - 4); });
+    }
+
+    /* ── Boot ── */
+    document.addEventListener('DOMContentLoaded', () => {
+      const cv = document.getElementById('cv');
+      // Sliders
+      document.getElementById('rSp').addEventListener('input', e => { const v = +e.target.value; document.getElementById('vSp').textContent = v + '×'; Sim.setSpd(v); });
+      document.getElementById('rPo').addEventListener('input', e => { document.getElementById('vPo').textContent = e.target.value; });
+      document.getElementById('rMu').addEventListener('input', e => { const v = +e.target.value; document.getElementById('vMu').textContent = v + '%'; Sim.setMut(v / 100); });
+      document.getElementById('bSkip').addEventListener('click', () => Sim.skip());
+      document.getElementById('bReset').addEventListener('click', () => {
+        Sim.setPop(+document.getElementById('rPo').value);
+        Sim.reset(); drawChart([]);
+      });
+
+      Sim.onEnd = ({ gen, mx, avg, bestAll, hist }) => {
+        document.getElementById('ovg').textContent = `Generasi ${gen} selesai`;
+        document.getElementById('ovb').textContent = `Terbaik: ${mx.toFixed(1)}m · Rata-rata: ${avg.toFixed(1)}m`;
+        const ov = document.getElementById('ov');
+        ov.classList.remove('hide');
+        const f = document.getElementById('ovf'); f.style.width = '0%';
+        requestAnimationFrame(() => requestAnimationFrame(() => { f.style.width = '100%'; }));
+        setTimeout(() => ov.classList.add('hide'), 2500);
+        drawChart(hist);
+      };
+
+      Sim.init(cv);
+
+      let fr = 0;
+      function loop() {
+        fr++; Sim.update();
+        if (fr % 3 === 0) {
+          const s = Sim.state();
+          document.getElementById('sg').textContent = s.gen;
+          document.getElementById('sa').textContent = s.alive;
+          document.getElementById('sb2').textContent = s.bestAll.toFixed(1) + 'm';
+          document.getElementById('sav').textContent = s.avg.toFixed(1) + 'm';
+          document.getElementById('hg').textContent = s.gen;
+          document.getElementById('ha').textContent = s.alive;
+          document.getElementById('hb').textContent = Math.round(s.bestAll) + 'm';
+        }
+        requestAnimationFrame(loop);
+      }
+      requestAnimationFrame(loop);
+
+      document.addEventListener('keydown', e => {
+        if (e.key === 'r' || e.key === 'R') document.getElementById('bReset').click();
+        if (e.key === ' ' || e.key === 'Enter') Sim.skip();
+        if (e.key === '+' || e.key === '=') { const s = document.getElementById('rSp'); s.value = Math.min(10, +s.value + 1); s.dispatchEvent(new Event('input')); }
+        if (e.key === '-') { const s = document.getElementById('rSp'); s.value = Math.max(1, +s.value - 1); s.dispatchEvent(new Event('input')); }
+      });
+    });
+  </script>
+</body>
+
+</html>
